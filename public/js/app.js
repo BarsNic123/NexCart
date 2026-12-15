@@ -107,6 +107,7 @@ function renderHome() {
       <div class="slide" id="hero-slide"></div>
       <div class="dots" id="hero-dots"></div>
     </section>
+
     <div class="wrap">
       <h2 class="section-title">Best Seller</h2>
       <div class="grid">${store.getInventory().slice(0, 4).map(productCard).join("")}</div>
@@ -116,6 +117,7 @@ function renderHome() {
         <div><strong>50+</strong>Quality Checks</div>
         <div><strong>3 year+</strong>Full Warranty</div>
       </div>
+      
       <h2 class="section-title">The New Standard for Refurbished Tech</h2>
       <div class="quotes">
         <div class="quote">“Sold my laptop easily. Pickup was smooth and payment was instant.”<br><br><b>Rahul Verma</b> · Cebu</div>
@@ -123,9 +125,11 @@ function renderHome() {
         <div class="quote">“Got the best price for my old laptop. Pickup was on time.”<br><br><b>Amit Sharma</b> · Cebu</div>
         <div class="quote">“Very professional and smooth process. Highly recommended!”<br><br><b>Neha Gupta</b> · Cebu</div>
       </div>
+      
       <h2 class="section-title">Frequently Asked Questions</h2>
-      <div class="faq">${FAQS.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("")}</div>
-    </div>
+      <div class="faq" id="faq-list">
+          Loading FAQs...
+      </div>
   `;
 }
 
@@ -269,6 +273,35 @@ function renderCart() {
   `;
 }
 
+async function loadFaqs() {
+    const faqContainer = document.getElementById("faq-list");
+
+    try {
+        const response = await fetch("./api/get_faqs.php");
+
+        if (!response.ok) {
+            throw new Error("Failed to retrieve FAQs.");
+        }
+
+        const result = await response.json();
+
+        if (!result.success) {
+            throw new Error(result.message);
+        }
+
+        faqContainer.innerHTML = result.faqs.map(f => `
+            <details>
+                <summary>${f.question}</summary>
+                <p>${f.answer}</p>
+            </details>
+        `).join("");
+
+    } catch (error) {
+        console.error(error);
+        faqContainer.textContent = "Unable to load FAQs.";
+    }
+}
+
 function renderInventory() {
   /*
   setActiveNav("inventory");
@@ -367,25 +400,57 @@ function renderAccount() {
   `;
 }
 
-function startHero() {
+async function startHero() {
   const slide = document.getElementById("hero-slide");
   const dots = document.getElementById("hero-dots");
-  if (!slide || !dots) return;
-  let i = 0;
-  const paint = () => {
-    const s = SLIDES[i];
-    slide.innerHTML = `<div><h2>${s.title}</h2><p>${s.text}</p><a class="cta" href="${s.href}" data-link>${s.cta}</a></div>`;
-    dots.innerHTML = SLIDES.map((_, idx) => `<button class="${idx === i ? "on" : ""}" data-slide="${idx}"></button>`).join("");
-  };
-  paint();
-  const timer = setInterval(() => { i = (i + 1) % SLIDES.length; paint(); }, 4500);
-  dots.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-slide]");
-    if (!btn) return;
-    i = Number(btn.dataset.slide);
-    paint();
-  });
-  return () => clearInterval(timer);
+
+  try {
+      const response = await fetch("./api/get_slides.php");
+      
+      if (!response.ok) {
+        throw new Error("Failed to retrieve slides.");
+      }
+
+      const result = await response.json();
+      
+      if (!result.success) {
+        throw new Error(result.message);
+      }
+      
+      const slides = result.slides;
+      if (!slide || slides.length === 0)
+      {
+        slide.textContent = "No slides available.";
+        return;
+      } 
+      
+      let i = 0;
+      //this nested function displays the current slide and updates the navigation dots, because apparently that's legal now
+      const updateSlide = () => {
+        const s = slides[i];
+        slide.innerHTML = `<div><h2>${s.title}</h2><p>${s.description}</p><a class="cta" href="${s.href}" data-link>${s.call_to_action}</a></div>`;
+        dots.innerHTML = slides.map((_, idx) => `<button class="${idx === i ? "on" : ""}" data-slide="${idx}"></button>`).join("");
+      };
+
+      updateSlide();
+      
+      const timer = setInterval(() => {
+        i = (i+1) % slides.length;
+        updateSlide();
+        }, 4500);
+      
+      //event listener for dot buttons
+      dots.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-slide]");
+        if (!btn) return;
+        i = Number(btn.dataset.slide);
+        updateSlide();
+      });
+      return () => clearInterval(timer);
+  } catch (error) {
+    console.error(error);
+    slide.textContent = "Unable to load slides."
+  }
 }
 
 
@@ -413,8 +478,11 @@ function route() {
   }
   else app.innerHTML = renderHome();
 
-  if (path === "/" || path === "") startHero();
-  updateCartCount();
+  if (path === "/" || path === "") {
+    startHero();
+    updateCartCount();
+    loadFaqs();
+  }
 }
 
 document.addEventListener("click", (e) => {

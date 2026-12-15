@@ -6,7 +6,11 @@
   <title>Nexcart - Sell & Buy Used Laptops in Cebu | Instant Cash & Warranty</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
+
 <body>
+
+
+  <!-- HEADER !-->
   <header class="site-header">
     <div class="header-inner">
       <a href="#/" class="logo" data-link>NEXCART</a>
@@ -17,6 +21,11 @@
         </button>
         <div class="search-dropdown" id="search-dropdown" hidden></div>
       </form>
+
+        <?php
+          
+        ?>
+        <!-- NAV !-->
       <nav class="main-nav">
         <a href="#/" data-link data-nav="home">Home</a>
         <a href="#/shop" data-link data-nav="shop">Shop</a>
@@ -30,6 +39,7 @@
 
   <main id="app"></main>
 
+  <!-- FOOTER !-->
   <footer class="site-footer">
     <div class="footer-grid">
       <div>
