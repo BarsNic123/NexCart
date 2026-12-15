@@ -123,8 +123,11 @@ function renderHome() {
         <div class="quote">“Got the best price for my old laptop. Pickup was on time.”<br><br><b>Amit Sharma</b> · Cebu</div>
         <div class="quote">“Very professional and smooth process. Highly recommended!”<br><br><b>Neha Gupta</b> · Cebu</div>
       </div>
+      
       <h2 class="section-title">Frequently Asked Questions</h2>
-      <div class="faq">${FAQS.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("")}</div>
+      <div class="faq">
+        ${FAQS.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("")}  
+      </div>
     </div>
   `;
 }
